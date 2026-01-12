@@ -1,0 +1,25 @@
+# Uploads and outputs (large video files)
+uploads/
+outputs/
+
+# Large model files (download separately)
+*.pt
+runs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

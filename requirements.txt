@@ -1,0 +1,19 @@
+# Mongolia Drone AI Analysis - Web Version Requirements
+
+# Flask web framework
+flask>=2.3.0
+werkzeug>=2.3.0
+
+# AI/ML
+ultralytics>=8.0.0
+sahi>=0.11.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Image/Video processing
+opencv-python>=4.8.0
+numpy>=1.24.0
+Pillow>=9.0.0
+
+# Utilities
+python-dotenv>=1.0.0

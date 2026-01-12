@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mongolia Drone AI Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg class="drone-icon" viewBox="0 0 64 64" width="48" height="48">
+                    <line x1="12" y1="12" x2="52" y2="52" stroke="#FFA500" stroke-width="4"/>
+                    <line x1="52" y1="12" x2="12" y2="52" stroke="#FFA500" stroke-width="4"/>
+                    <circle cx="32" cy="32" r="10" fill="#FF8C00" stroke="#E67300" stroke-width="2"/>
+                    <circle cx="12" cy="12" r="10" fill="none" stroke="#333" stroke-width="3"/>
+                    <circle cx="52" cy="12" r="10" fill="none" stroke="#333" stroke-width="3"/>
+                    <circle cx="12" cy="52" r="10" fill="none" stroke="#333" stroke-width="3"/>
+                    <circle cx="52" cy="52" r="10" fill="none" stroke="#333" stroke-width="3"/>
+                    <circle cx="32" cy="32" r="4" fill="#666"/>
+                </svg>
+                <div class="title-group">
+                    <h1>Mongolia Drone AI Analysis</h1>
+                    <p class="subtitle">몽골 초원 가축 탐지 시스템</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <h2>동영상 업로드</h2>
+                <p class="description">드론 촬영 영상을 업로드하면 AI가 가축(소, 말, 양, 염소, 낙타)을 자동으로 탐지합니다.</p>
+
+                <form id="uploadForm" class="upload-form">
+                    <!-- RGB Video Input (필수) -->
+                    <div class="upload-box rgb-upload">
+                        <div class="upload-icon">
+                            <svg viewBox="0 0 24 24" width="48" height="48">
+                                <path fill="#4CAF50" d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+                            </svg>
+                        </div>
+                        <h3>RGB 카메라 영상 <span class="required">*필수</span></h3>
+                        <p>일반 카메라로 촬영한 영상</p>
+                        <input type="file" id="rgbVideo" name="rgb_video" accept="video/*" required>
+                        <label for="rgbVideo" class="file-label">
+                            <span class="file-text">파일 선택</span>
+                        </label>
+                        <div class="file-name" id="rgbFileName">선택된 파일 없음</div>
+                    </div>
+
+                    <!-- Thermal Video Input (선택) -->
+                    <div class="upload-box thermal-upload">
+                        <div class="upload-icon">
+                            <svg viewBox="0 0 24 24" width="48" height="48">
+                                <path fill="#FF5722" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                <circle cx="12" cy="12" r="6" fill="none" stroke="#FF5722" stroke-width="2"/>
+                                <circle cx="12" cy="12" r="3" fill="#FF5722" opacity="0.5"/>
+                            </svg>
+                        </div>
+                        <h3>열화상 카메라 영상 <span class="optional">선택사항</span></h3>
+                        <p>열화상 카메라로 촬영한 영상 (없으면 건너뛰기)</p>
+
+                        <!-- 카메라 선택 드롭다운 -->
+                        <div class="camera-select-container">
+                            <label for="thermalCamera" class="camera-label">카메라 모델:</label>
+                            <select id="thermalCamera" name="thermal_camera" class="camera-select">
+                                <option value="">-- 카메라 선택 --</option>
+                                <option value="DJI_M3T">DJI Mavic 3T (M3T) - 640x512</option>
+                                <option value="DJI_M30T">DJI Matrice 30T (M30T) - 640x512</option>
+                                <option value="DJI_H30T">DJI Zenmuse H30T - 1280x1024</option>
+                            </select>
+                        </div>
+
+                        <input type="file" id="thermalVideo" name="thermal_video" accept="video/*">
+                        <label for="thermalVideo" class="file-label thermal">
+                            <span class="file-text">파일 선택</span>
+                        </label>
+                        <div class="file-name" id="thermalFileName">선택된 파일 없음</div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span class="btn-icon">🚀</span>
+                        분석 시작
+                    </button>
+                </form>
+            </section>
+
+            <!-- Progress Section (Hidden by default) -->
+            <section class="progress-section" id="progressSection" style="display: none;">
+                <h2>분석 진행 중</h2>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+                <p class="status-message" id="statusMessage">모델 로딩 중...</p>
+            </section>
+
+            <!-- Result Section (Hidden by default) -->
+            <section class="result-section" id="resultSection" style="display: none;">
+                <h2>분석 완료</h2>
+
+                <!-- Video Players -->
+                <div class="video-players">
+                    <div class="video-player-container" id="rgbPlayerContainer">
+                        <h3>RGB 분석 결과</h3>
+                        <video id="rgbPlayer" class="result-video" controls autoplay>
+                            Your browser does not support the video tag.
+                        </video>
+                        <div class="download-btn-container">
+                            <a href="#" class="download-btn" id="rgbDownload">
+                                <span>📥</span> 다운로드
+                            </a>
+                        </div>
+                    </div>
+                    <div class="video-player-container" id="thermalPlayerContainer" style="display: none;">
+                        <h3>열화상 분석 결과</h3>
+                        <video id="thermalPlayer" class="result-video" controls autoplay>
+                            Your browser does not support the video tag.
+                        </video>
+                        <div class="download-btn-container">
+                            <a href="#" class="download-btn thermal" id="thermalDownload">
+                                <span>📥</span> 다운로드
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="reset-btn" id="resetBtn">새 분석 시작</button>
+            </section>
+
+            <!-- Legend -->
+            <section class="legend-section">
+                <h3>탐지 대상</h3>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="color-box" style="background-color: #FF0000;"></span>
+                        <span>Cow (소)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="color-box" style="background-color: #0000FF;"></span>
+                        <span>Horse (말)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="color-box" style="background-color: #00FF00;"></span>
+                        <span>Sheep (양)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="color-box" style="background-color: #FFFF00;"></span>
+                        <span>Goat (염소)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="color-box" style="background-color: #FFA500;"></span>
+                        <span>Camel (낙타)</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Mongolia Drone AI Analysis v2.0 - Web Version</p>
+            <p>Powered by YOLO + SAHI</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
