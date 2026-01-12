@@ -16,8 +16,8 @@
 
 ### 1. 저장소 클론
 ```bash
-git clone https://github.com/YOUR_USERNAME/mongol-drone-ai.git
-cd mongol-drone-ai/web
+git clone https://github.com/hakzu-lgtm/MONGOL-DRONE-AI.git
+cd MONGOL-DRONE-AI
 ```
 
 ### 2. 가상환경 생성 및 활성화
@@ -44,7 +44,7 @@ pip install -r requirements.txt
 
 **파일 배치 경로:**
 ```
-web/
+MONGOL-DRONE-AI/
 ├── app.py
 └── ...
 runs/
